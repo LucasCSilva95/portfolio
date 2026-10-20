@@ -937,6 +937,67 @@
                 formMessage.classList.add('hidden');
             }, 6000);
         }
+
+        // sendContactForm
+        document.addEventListener('DOMContentLoaded', () => {
+            const contactForm = document.getElementById('contactForm');
+            const formMessage = document.getElementById('formMessage');
+            const submitBtn = document.getElementById('submitBtn');
+        
+            if (contactForm) {
+                contactForm.addEventListener('submit', function (e) {
+                    // Prevent default form submission and page reload/redirect
+                    e.preventDefault();
+        
+                    // Store original button text and update button state during submission
+                    const originalBtnText = submitBtn.innerText;
+                    submitBtn.innerText = 'Sending...';
+                    submitBtn.disabled = true;
+        
+                    // Collect form data and convert to JSON format
+                    const formData = new FormData(contactForm);
+                    const object = Object.fromEntries(formData);
+                    const json = JSON.stringify(object);
+        
+                    // Display loading feedback message
+                    formMessage.className = 'p-4 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+                    formMessage.innerText = 'Sending your message, please wait...';
+        
+                    // Send form data asynchronously via Fetch API
+                    fetch('https://api.web3forms.com/submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: json
+                    })
+                    .then(async (response) => {
+                        const res = await response.json();
+                        if (response.status === 200) {
+                            // Success response from API
+                            formMessage.className = 'p-4 rounded-xl text-sm font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+                            formMessage.innerText = 'Message sent successfully! Thank you for reaching out.';
+                            contactForm.reset();
+                        } else {
+                            // Error response from API
+                            formMessage.className = 'p-4 rounded-xl text-sm font-medium bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20';
+                            formMessage.innerText = res.message || 'Something went wrong. Please try again.';
+                        }
+                    })
+                    .catch(() => {
+                        // Network error handling
+                        formMessage.className = 'p-4 rounded-xl text-sm font-medium bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20';
+                        formMessage.innerText = 'Network error. Please check your connection and try again.';
+                    })
+                    .finally(() => {
+                        // Restore submit button to its original state
+                        submitBtn.innerText = originalBtnText;
+                        submitBtn.disabled = false;
+                    });
+                });
+            }
+        });
     </script>
 </body>
 </html>
